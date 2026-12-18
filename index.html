@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The Plaintiff AI Consortium</title>
+<meta name="referrer" content="no-referrer">
 <meta name="description" content="An invitation-only monthly roundtable for plaintiff-side personal injury lawyers to share how they use AI in practice. No vendors or sales pitches.">
 <style>
 *{box-sizing:border-box}
@@ -37,6 +38,25 @@ header span:last-child,footer span:last-child{text-align:right}
 header span:last-child:before{display:none}
 .inner{padding:42px 0}dt{margin-top:24px}
 }
+
+#inv{box-sizing:border-box;max-height:92dvh;width:min(92%,548px);padding:10px;border:0;background:#f9f6ea;color:#133d33;box-shadow:0 25px 90px #031e1a66;overflow:auto}
+#inv::backdrop{background:rgb(4 33 26 / 72%);backdrop-filter:blur(5px)}
+#inv .card{position:relative;isolation:isolate;text-align:center;padding:clamp(26px,5vw,45px) clamp(16px,4vw,38px) 28px;border:1px solid #ba9554;overflow:hidden}
+#inv h2{font-size:clamp(34px,5.4vw,49px);line-height:1.05;margin:18px auto;overflow-wrap:anywhere}
+#inv p{font-size:16px;line-height:1.5;margin:13px auto;overflow-wrap:anywhere;white-space:pre-line}
+#inv .label{color:#885128}
+#inv .mark{font:32px Georgia;color:#956527;margin-bottom:10px}
+#inv .details{margin:22px auto 20px;border-block:1px solid #d7cbb2;padding:18px 0;font:21px/1.35 Georgia,serif}
+#inv #topic{font:italic 21px/1.23 Georgia,serif;margin:12px auto 0}
+#inv .when{font:500 14px/1.4 system-ui,sans-serif;display:block;margin-top:5px}
+#inv button,#reopen{border:0;cursor:pointer;font:600 15px/1.35 system-ui,sans-serif;padding:14px 24px;background:#133d33;color:#fffdf5;border-radius:5px}
+#inv button:disabled{opacity:.65;cursor:progress}
+#inv #explore{display:block;margin:5px auto 0;color:#345c50;background:transparent;font-weight:400;font-size:14px;padding:9px}
+#reopen{position:fixed;bottom:22px;right:22px;box-shadow:0 3px 18px #022b2533;border:1px solid #d0b06c}
+#inv button:focus-visible,#reopen:focus-visible{outline:3px solid #af7333;outline-offset:3px}
+#inv .spark{position:absolute;top:-10px;width:4px;height:9px;z-index:-1;pointer-events:none;animation:fall 2.4s ease-in forwards}
+@keyframes fall{to{transform:translateY(660px) rotate(480deg);opacity:0}}
+@media(prefers-reduced-motion:no-preference){#inv[open]{animation:reveal .4s ease-out}@keyframes reveal{from{opacity:0;transform:translateY(14px)}}}
 </style>
 </head>
 <body>
@@ -73,5 +93,100 @@ header span:last-child:before{display:none}
 </div>
 </article>
 <footer><span>Plaintiff attorneys only</span><span>No vendors. No sales pitches.</span></footer>
+<button id="reopen" hidden>View invitation</button>
+<dialog id="inv" aria-labelledby="greeting">
+<div class="card">
+<div class="mark" aria-hidden="true">✳</div>
+<div class="label" id="kind">The Plaintiff AI Consortium</div>
+<h2 id="greeting" aria-live="polite">Opening your invitation…</h2>
+<p id="copy"></p>
+<div class="details" id="details" hidden>
+<div id="date"></div>
+<span class="when" id="hour"></span>
+<p id="topic"></p>
+</div>
+<button id="accept" hidden>Accept invitation</button>
+<button id="explore">Explore the Consortium</button>
+</div>
+</dialog>
+<script>
+(function () {
+  'use strict';
+  const endpoint = 'https://script.google.com/macros/s/AKfycbwZfH_k3-75r_I0lzYiRYbMf2iVRm2mFs6IejY47vZXYEyByrwvprw9K20Yr3_Mh8Q45g/exec';
+  const token = new URLSearchParams(location.hash.slice(1)).get('invite');
+  window.addEventListener('hashchange', () => {
+    const next = new URLSearchParams(location.hash.slice(1)).get('invite');
+    if (next !== token) location.reload();
+  });
+  if (!token) return;
+  const $ = id => document.getElementById(id);
+  const dlg=$('inv'), btn=$('accept'), launch=$('reopen');
+  let action='view';
+  const celebrate=()=>{
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    for(let i=0;i<31;i++){
+      const piece=document.createElement('i');
+      piece.className='spark';
+      piece.style.left=Math.random()*100+'%';
+      piece.style.animationDelay=Math.random()*.7+'s';
+      piece.style.background=['#c09a51','#9aa987','#a55b36'][i%3];
+      dlg.querySelector('.card').appendChild(piece);
+      piece.addEventListener('animationend',()=>piece.remove(),{once:true});
+    }
+  };
+  dlg.addEventListener('close',()=>{launch.hidden=false;launch.focus()});
+  $('explore').onclick=()=>dlg.close();
+  launch.onclick=()=>{launch.hidden=true;dlg.showModal()};
+  async function request(mode){
+    if(!/^[a-f0-9]{64}$/.test(token)) return {ok:false};
+    const abort=new AbortController(),timeout=setTimeout(()=>abort.abort(),30000);
+    try{
+      const res=await fetch(endpoint,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',
+        body:new URLSearchParams({action:mode,token}),signal:abort.signal});
+      if(!res.ok) throw Error();
+      return await res.json();
+    }finally{clearTimeout(timeout)}
+  }
+  async function update(){
+    if(btn.disabled || new URLSearchParams(location.hash.slice(1)).get('invite') !== token) return;
+    btn.disabled=true;
+    if(action==='accept')btn.textContent='Confirming…';
+    try{
+      const data=await request(action);
+      if (typeof data.ok !== "boolean") throw Error();
+      if(!data.ok){
+        if(data.error==='retry')throw Error();
+        $('greeting').textContent=data.error==='closed'?'This meeting has ended.':'This invitation is unavailable.';
+        $('copy').textContent='Please contact the person who invited you.';
+        btn.hidden=$('details').hidden=true;
+        return;
+      }
+      $('kind').textContent=(data.preview?'Preview · ':'')+'The Plaintiff AI Consortium';
+      $('greeting').textContent=data.accepted?'You’re in, '+data.firstName+'!':data.firstName+', you’re invited.';
+      $('copy').textContent=data.accepted?(data.preview?'This was a test. No RSVP was saved and no email was sent.':'Your RSVP is confirmed. Check your calendar or inbox for the Google Meet invitation.'):
+        (data.note||'Join a small group of plaintiff attorneys to compare notes on AI, share what’s worked and get to know each other.');
+      const opts={timeZone:'America/Los_Angeles'};
+      const date=new Date(data.start);
+      const fmt=d=>d.toLocaleTimeString('en-US',{...opts,hour:'numeric',minute:'2-digit'});
+      $('date').textContent=date.toLocaleDateString('en-US',{...opts,weekday:'long',month:'long',day:'numeric',year:'numeric'});
+      $('hour').textContent=fmt(date)+' – '+fmt(new Date(data.end))+' Pacific · Google Meet';
+      $('topic').textContent=data.topic;
+      $('details').hidden=false;
+      btn.hidden=data.accepted;
+      btn.textContent=data.preview?'Test RSVP':'Accept invitation';
+      action='accept';
+      celebrate();
+    }catch(_){
+      $('greeting').textContent='We couldn’t confirm the invitation.';
+      $('copy').textContent='Please check again or contact the organizer.';
+      $('details').hidden=true;
+      btn.hidden=false; btn.textContent='Check again'; action='view';
+    }finally{btn.disabled=false}
+  }
+  btn.onclick=()=>{ if (!btn.hidden) return update(); };
+  dlg.showModal();
+  update();
+})();
+</script>
 </body>
 </html>
