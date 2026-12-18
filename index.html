@@ -26,7 +26,11 @@ dl{display:grid;grid-template-columns:repeat(3,1fr);gap:5%;margin:34px 0 0}
 dt{border-top:1px solid #69857b;padding-top:20px;color:#f1c9a3}
 dd{margin:12px 0 0;font-size:17px;color:#ecf0e9}
 footer{width:min(88%,1120px);margin:auto;letter-spacing:.08em}
+.schedule{display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px 32px;margin:0;border-top:1px solid #94a99d;padding:28px 0 34px}
+.schedule dt{margin:0;padding:0;border:0;color:#934526}
+.schedule dd{margin:6px 0 0;color:inherit;font:clamp(22px,2.2vw,30px)/1.2 Georgia,serif;letter-spacing:-.025em}
 @media(max-width:720px){
+.schedule>div:first-child{flex-basis:100%}
 section,dl{display:block}svg{display:none}h1{font-size:clamp(42px,12.7vw,86px)}
 header span:last-child,footer span:last-child{text-align:right}
 .label,footer{font-size:10px;letter-spacing:.08em}
@@ -52,6 +56,11 @@ header span:last-child:before{display:none}
 <circle r="27" fill="#f7f5ec" stroke="none"/><circle r="17" fill="#ae522c" stroke="none"/>
 </svg>
 </section>
+<dl class="schedule" aria-label="Meeting schedule">
+<div><dt>First meeting</dt><dd><time datetime="2027-01-21">Thursday, January 21, 2027</time></dd></div>
+<div><dt>Start time</dt><dd><time datetime="2027-01-21T16:00:00-08:00">4:00 PM Pacific</time></dd></div>
+<div><dt>Frequency</dt><dd>Once a month</dd></div>
+</dl>
 </main>
 <article>
 <div class="inner">
